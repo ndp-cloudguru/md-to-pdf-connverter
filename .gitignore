@@ -1,0 +1,35 @@
+# Python Virtual Environment & Caches
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS / Temporary files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.tmp
+*.html
+
+# Root assets directory
+assets/
+
+# Ignore ALL files in md-source/ EXCEPT JAV-IDOL-INDUSTRY-OVERVIEW.md and assets/
+md-source/*
+!md-source/JAV-IDOL-INDUSTRY-OVERVIEW.md
+!md-source/assets/
+
+# Ignore ALL files in md-source/assets/ EXCEPT .gitkeep
+md-source/assets/*
+!md-source/assets/.gitkeep
+
+# Ignore ALL files in pdf-output/ EXCEPT JAV-IDOL-INDUSTRY-OVERVIEW.pdf
+pdf-output/*
+!pdf-output/JAV-IDOL-INDUSTRY-OVERVIEW.pdf
