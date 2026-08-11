@@ -4,17 +4,31 @@ Tài liệu này hướng dẫn quy trình làm việc, tổ chức thư mục v
 
 ---
 
+## 🏗️ Kiến trúc Hệ thống & Tài liệu Đột phá (System Architecture & Documentation)
+
+Dự án này lưu trữ Báo cáo Kiến trúc AWS Multi-Account và Tài liệu Quy trình Release:
+- **Tài liệu Kiến trúc Chuẩn (Canonical Architecture Spec):** [`docs/architecture/GITLAB-SYNC-AND-OPS-RELEASE.md`](file:///Volumes/Data/WorkSpace/Report&Feedback/docs/architecture/GITLAB-SYNC-AND-OPS-RELEASE.md)
+  - Mô hình Dual-GitLab (Public GitLab tại Account 4 là Nguồn Phát triển, Private GitLab tại Account 1 Tools VPC là Bản Release Tin cậy).
+  - Đồng bộ hóa 1 chiều (One-Way Pull / Mirror) do Private GitLab chủ động khởi tạo qua kết nối outbound HTTPS 443.
+  - Quy trình release do Operations quản lý thủ công (Manual Jenkins Trigger + Xác minh commit SHA mã hóa).
+  - Khả năng kiểm toán (Audit Trail), xử lý sự cố (Failure Handling) và mô hình GitOps Rollback với Argo CD & EKS private.
+- **Báo cáo Phân tích Tác động (Impact Analysis Report):** [`UPDATE-IMPACT-REPORT.md`](file:///Volumes/Data/WorkSpace/Report&Feedback/UPDATE-IMPACT-REPORT.md)
+
+---
+
 ## 📁 Quy tắc Tổ chức Thư mục (Directory Structure Rules)
 
 Hệ thống được cấu trúc theo dạng mô-đun hóa, phân tách rõ ràng giữa file nguồn Markdown và sản phẩm xuất ra PDF:
 
 ```text
 Report&Feedback/
+├── docs/                        # 📐 TÀI LIỆU KIẾN TRÚC MỞ RỘNG (ARCHITECTURE SPECS)
+│   └── architecture/
+│       └── GITLAB-SYNC-AND-OPS-RELEASE.md # Quy trình Dual-GitLab Sync & Ops Release
 ├── md-source/                   # 📥 CHỨA TẤT CẢ FILE MARKDOWN NGUỒN (SOURCE)
 │   ├── ARCHITECTURE-REPORT.md   # Báo cáo mẫu tiếng Anh
 │   ├── ARCHITECTURE-REPORT_VI.md# Báo cáo mẫu tiếng Việt
 │   ├── ARCHITECTURE-REPORT_ZH.md# Báo cáo mẫu tiếng Trung
-│   ├── <TẮT_CẢ_FILE_MD_MỚI>.md # (Thêm bất kỳ file .md mới nào vào đây)
 │   └── assets/                  # Hình ảnh sơ đồ dùng chung trong báo cáo
 │       ├── aws-multi-account-architecture-a3.png
 │       ├── aws-network-overview-a3.png
@@ -22,8 +36,8 @@ Report&Feedback/
 ├── pdf-output/                  # 📤 CHỨA TẤT CẢ FILE PDF ĐẦU RA (AUTOMATICALLY GENERATED)
 │   ├── ARCHITECTURE-REPORT.pdf  # PDF kết quả tự động xuất
 │   ├── ARCHITECTURE-REPORT_VI.pdf
-│   ├── ARCHITECTURE-REPORT_ZH.pdf
-│   └── <TẤT_CẢ_FILE_PDF_MỚI>.pdf
+│   └── ARCHITECTURE-REPORT_ZH.pdf
+├── UPDATE-IMPACT-REPORT.md      # Báo cáo phân tích tác động tài liệu
 ├── md_to_pdf.py                 # Script Python xử lý tự động hàng loạt
 ├── requirements-md-to-pdf.txt   # Các thư viện Python phụ thuộc
 └── README.md                    # Tài liệu hướng dẫn sử dụng

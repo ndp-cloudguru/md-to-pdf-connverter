@@ -171,9 +171,22 @@ code {
   border-radius: 0.8mm;
 }
 
-hr { margin: 3mm 0; border: 0; border-top: 1px solid var(--border); }
+.mermaid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 2mm auto 3mm;
+  max-width: 100%;
+  overflow: visible;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
 
-.page-break { break-before: page; page-break-before: always; }
+.mermaid svg {
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 140mm !important;
+}
 """
 
 
@@ -227,6 +240,7 @@ def build_html(md_path: Path, custom_css: str, title_override: str | None) -> st
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)}</title>
   <style>{DEFAULT_CSS}\n{custom_css}</style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 </head>
 <body>
 {body}
@@ -327,6 +341,33 @@ async def convert_file(md_path: Path, args: argparse.Namespace) -> Path:
                     raise
             page = await browser.new_page()
             await page.goto(html_path.as_uri(), wait_until="networkidle")
+            
+            # Render Mermaid diagrams if present
+            await page.evaluate("""async () => {
+                const mermaidNodes = document.querySelectorAll('pre code.language-mermaid, pre code.mermaid, pre.mermaid');
+                if (mermaidNodes.length > 0) {
+                    for (const node of mermaidNodes) {
+                        const pre = node.closest('pre') || node;
+                        const code = node.textContent;
+                        const container = document.createElement('div');
+                        container.className = 'mermaid';
+                        container.textContent = code;
+                        if (pre.parentNode) {
+                            pre.parentNode.replaceChild(container, pre);
+                        }
+                    }
+                    if (typeof mermaid !== 'undefined') {
+                        mermaid.initialize({ startOnLoad: false, theme: 'default' });
+                        try {
+                            await mermaid.run();
+                        } catch (e) {
+                            console.error('Mermaid render error:', e);
+                        }
+                    }
+                }
+            }""")
+            await page.wait_for_timeout(1000)
+            
             await page.emulate_media(media="print")
             await page.pdf(
                 path=str(output),
